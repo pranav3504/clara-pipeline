@@ -1,0 +1,79 @@
+{
+  "name": "Clara Pipeline - Demo to Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{"field": "hours", "hoursInterval": 24}]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [250, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "command": "cd /home/node && python3 -m scripts.generate_sample_data && python3 -m scripts.main"
+      },
+      "id": "run_pipeline",
+      "name": "Run Clara Pipeline",
+      "type": "n8n-nodes-base.executeCommand",
+      "position": [500, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "command": "cat /home/node/outputs/pipeline_run_results.json"
+      },
+      "id": "read_results",
+      "name": "Read Results",
+      "type": "n8n-nodes-base.executeCommand",
+      "position": [750, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [{"value1": "={{$json.summary.total_failed}}", "value2": 0}]
+        }
+      },
+      "id": "check_failures",
+      "name": "Check Failures",
+      "type": "n8n-nodes-base.if",
+      "position": [1000, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "success_end",
+      "name": "All Succeeded",
+      "type": "n8n-nodes-base.noOp",
+      "position": [1250, 200],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "failure_end",
+      "name": "Some Failed - Review Needed",
+      "type": "n8n-nodes-base.noOp",
+      "position": [1250, 400],
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {"main": [[{"node": "Run Clara Pipeline", "type": "main", "index": 0}]]},
+    "Run Clara Pipeline": {"main": [[{"node": "Read Results", "type": "main", "index": 0}]]},
+    "Read Results": {"main": [[{"node": "Check Failures", "type": "main", "index": 0}]]},
+    "Check Failures": {
+      "main": [
+        [{"node": "All Succeeded", "type": "main", "index": 0}],
+        [{"node": "Some Failed - Review Needed", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {"executionOrder": "v1"},
+  "staticData": null,
+  "tags": [{"name": "clara-pipeline"}]
+}

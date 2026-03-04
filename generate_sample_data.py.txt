@@ -1,0 +1,373 @@
+"""
+Generate sample demo and onboarding transcripts for testing.
+These simulate real Clara Answers customer conversations.
+"""
+
+import os
+from scripts.utils import save_text, ensure_dir
+
+
+DEMO_TRANSCRIPTS = {
+    "demo_1_summit_fire.txt": """
+Demo Call Transcript - Summit Fire Protection
+
+Sales Rep: Thanks for joining today! I'm excited to show you how Clara can help Summit Fire Protection. Can you tell me a bit about your current call handling?
+
+Client: Sure. We're Summit Fire Protection, based out of Denver. We do fire sprinkler systems, fire alarms, and extinguisher service. Our biggest problem is after-hours calls. We get a lot of emergency calls - sprinkler leaks, alarm malfunctions - and right now our receptionist handles everything during the day, but at night it goes to voicemail.
+
+Sales Rep: That's exactly what Clara solves. How would you define an emergency for your business?
+
+Client: Anything with active water flow from a sprinkler, a fire alarm that won't stop going off, or any situation where there's an immediate safety risk. Those need to go to our on-call tech right away.
+
+Sales Rep: Got it. And what about non-emergency calls after hours?
+
+Client: Those can wait until morning. We're open Monday through Friday, 7 AM to 5 PM Mountain time. If it's not an emergency, just take a message and we'll call back.
+
+Sales Rep: Makes sense. Let me show you how Clara would handle a call...
+
+[Demo interaction follows]
+
+Client: That sounds great. I think this could really help us. We lose a lot of after-hours calls to voicemail right now. Our address is 4521 Morrison Road, Denver, CO 80219.
+
+Sales Rep: Wonderful. If you decide to move forward, we'll do a full onboarding call to get all the specific details configured.
+""",
+
+    "demo_2_patriot_alarm.txt": """
+Demo Call Transcript - Patriot Alarm Services
+
+Sales Rep: Welcome! Tell me about Patriot Alarm Services and what you're looking for.
+
+Client: We're Patriot Alarm Services. We're a fire alarm and security company in the Atlanta area. We handle fire alarm monitoring, inspection, and repair. We also do some security system work.
+
+Sales Rep: What's your current pain point with calls?
+
+Client: We have a small office team. During business hours we're fine, but we get calls at all hours. Fire alarm activations don't care about business hours. We need someone to answer, figure out if it's a real emergency, and either dispatch our tech or take a message.
+
+Sales Rep: What would you consider emergency versus non-emergency?
+
+Client: A fire alarm activation is always an emergency. If a panel is showing trouble signals but no actual alarm, that can wait. If it's a monitoring station calling about a signal, that's emergency.
+
+Sales Rep: What are your hours?
+
+Client: We're Monday through Friday, 8 to 5, Eastern time. We close on weekends but emergencies still need handling.
+
+Sales Rep: Perfect. Let me walk you through a demo...
+
+Client: This is impressive. We definitely want to think about this.
+""",
+
+    "demo_3_rivers_mechanical.txt": """
+Demo Call Transcript - Three Rivers Mechanical
+
+Sales Rep: Great to meet you! Tell me about Three Rivers Mechanical.
+
+Client: We're Three Rivers Mechanical. We do HVAC and plumbing for commercial buildings in the Pittsburgh area. We handle everything from routine maintenance to emergency service calls.
+
+Sales Rep: What's driving your interest in an AI call handler?
+
+Client: Our dispatchers are overwhelmed. We get 50-60 calls a day, and during winter when heating systems go down, it's crazy. We need help triaging calls, especially after hours.
+
+Sales Rep: Makes sense. How do you currently handle after-hours emergencies?
+
+Client: We have an on-call rotation. Right now calls go to an answering service but they just take messages. They don't actually triage or try to transfer calls. We want something smarter.
+
+Sales Rep: What constitutes an emergency for your customers?
+
+Client: No heat in winter is an emergency. A major water leak is an emergency. A gas smell is an emergency. Basically anything that affects life safety or could cause significant property damage.
+
+Sales Rep: And your business hours?
+
+Client: Monday through Friday, 7:30 AM to 4:30 PM Eastern. But we do have Saturday hours sometimes during peak season.
+
+Sales Rep: Got it. Let me show you what Clara can do...
+
+Client: This looks really promising. Our office is at 1200 Penn Avenue, Pittsburgh, PA 15222. Let's schedule an onboarding call.
+""",
+
+    "demo_4_coastal_fire.txt": """
+Demo Call Transcript - Coastal Fire & Safety
+
+Sales Rep: Thanks for your time today! What can you tell me about Coastal Fire & Safety?
+
+Client: We're Coastal Fire & Safety, serving the Gulf Coast area from our base in Mobile, Alabama. We do fire protection - sprinklers, alarms, extinguishers, kitchen hood suppression systems. The whole range.
+
+Sales Rep: What's your biggest challenge with call handling?
+
+Client: Hurricane season. When storms hit, we get flooded with calls about damaged fire protection systems. Water-damaged panels, sprinkler pipes broken by debris. Our phone just rings off the hook and we can't keep up.
+
+Sales Rep: How do you handle emergencies currently?
+
+Client: Pretty informally. If someone calls about an active fire system issue, our office manager tries to get our lead tech on the phone. But if she's already on another call, people just get voicemail.
+
+Sales Rep: What services do you handle?
+
+Client: Fire sprinkler, fire alarm, portable extinguishers, kitchen hood systems, and we've started doing backflow testing too.
+
+Sales Rep: Hours of operation?
+
+Client: We're open Monday through Friday 8 AM to 4:30 PM Central time.
+
+Sales Rep: This is exactly the kind of challenge Clara is built for. Let me show you...
+
+Client: I like what I'm seeing. We need something like this before the next hurricane season.
+""",
+
+    "demo_5_northeast_electric.txt": """
+Demo Call Transcript - Northeast Electrical Services
+
+Sales Rep: Welcome! Tell us about Northeast Electrical Services.
+
+Client: We're Northeast Electrical Services. We do commercial and industrial electrical work. Fire alarm systems, emergency lighting, generator service, and general electrical contracting. Based in Hartford, Connecticut.
+
+Sales Rep: What's your call volume like?
+
+Client: Moderate. Maybe 20-30 calls a day. But we use ServiceTrade for our job management, and right now our office staff has to manually enter everything. It's a lot of double entry.
+
+Sales Rep: Interesting. So you'd want integration with ServiceTrade?
+
+Client: Eventually, yes. But one important thing - we never want to create sprinkler jobs in ServiceTrade. We don't do sprinkler work but sometimes people call us thinking we do. Those calls should just be noted and we'll refer them out.
+
+Sales Rep: Good to know. What about emergencies?
+
+Client: Generator failures are our biggest emergency. If a hospital or data center loses their backup generator, that's critical. Emergency lighting failures in occupied buildings too.
+
+Sales Rep: Business hours?
+
+Client: Monday through Friday, 7 AM to 3:30 PM Eastern. We do have after-hours emergency service though.
+
+Sales Rep: Let me show you Clara in action...
+
+Client: Very cool. We'd like to explore this further. Our address is 85 Market Street, Hartford, CT 06103.
+"""
+}
+
+ONBOARDING_TRANSCRIPTS = {
+    "onboarding_1_summit_fire.txt": """
+Onboarding Call Transcript - Summit Fire Protection
+
+Clara Team: Welcome to your onboarding session! Let's get Clara configured for Summit Fire Protection. I've reviewed the notes from your demo. Let's confirm and fill in the details.
+
+Client: Sounds good. Let's do it.
+
+Clara Team: First, business hours. We had Monday through Friday, 7 AM to 5 PM Mountain. Is that correct?
+
+Client: Actually, we've extended our hours. We're now 6:30 AM to 5:30 PM, and we also have a Saturday morning shift from 8 AM to noon.
+
+Clara Team: Got it. 6:30 to 5:30 Monday through Friday, plus Saturday 8 to 12. All Mountain time?
+
+Client: Yes, Mountain time. We're in Denver.
+
+Clara Team: Let's talk emergency routing. During the demo you mentioned sprinkler leaks, alarm malfunctions, and safety risks. Is that the complete list?
+
+Client: Let me add a couple more. A frozen pipe on a fire sprinkler system is an emergency because it can burst. Also, if a fire department connection is damaged or leaking, that's an emergency. And obviously any active fire or carbon monoxide situation.
+
+Clara Team: For emergency calls after hours, who should Clara try to reach?
+
+Client: First try our lead tech, Mike Johnson, at 303-555-0142. If Mike doesn't answer after 45 seconds, try our backup tech Sarah Chen at 303-555-0198. If neither answers, take the caller's info and send a text notification to both of them. Let the caller know someone will call back within 15 minutes.
+
+Clara Team: What about call transfer during business hours?
+
+Client: During business hours, just transfer to our main office line at 303-555-0100. If that's busy, try the direct dispatch line at 303-555-0101. Let it ring for 30 seconds before giving up.
+
+Clara Team: If the transfer fails during business hours?
+
+Client: Take their name, number, and what they need. Tell them we'll call back within the hour.
+
+Clara Team: Any integration constraints we should know about?
+
+Client: We use ServiceTrade. For now, don't create any jobs automatically. Just collect the information. We'll handle ServiceTrade entry ourselves until we're comfortable with the automation.
+
+Clara Team: Non-emergency after-hours calls?
+
+Client: Take a message. Name, number, what they need, and when they'd like a callback. Tell them we'll reach out next business day.
+
+Clara Team: Perfect. I think we have everything we need.
+""",
+
+    "onboarding_2_patriot_alarm.txt": """
+Onboarding Call Transcript - Patriot Alarm Services
+
+Clara Team: Let's get Patriot Alarm Services fully configured. I have your demo notes. Let's confirm everything.
+
+Client: Ready when you are.
+
+Clara Team: Business hours - we had Monday through Friday, 8 to 5, Eastern. Still accurate?
+
+Client: Yes, that's right. 8 AM to 5 PM Eastern, Monday through Friday. No weekend hours.
+
+Clara Team: Emergency definitions - fire alarm activations and monitoring station calls. Anything to add?
+
+Client: Yes. A few more things count as emergencies: if someone reports smoke or fire smell near a panel, if a suppression system has discharged, or if there's a building evacuation related to fire alarms. Also, any call from a fire department requesting access information for a building we monitor.
+
+Clara Team: After-hours emergency routing?
+
+Client: Call our on-call technician. Right now that's James Wilson at 404-555-0167. He's the only one on call, so if he doesn't pick up after 60 seconds, try him again once. If he still doesn't answer, take all the details - caller name, phone number, building address, what's happening - and send an urgent notification. Tell the caller we'll have someone respond within 30 minutes.
+
+Clara Team: Transfer rules during business hours?
+
+Client: Transfer to our front desk at 404-555-0200. 30-second timeout. Two retries maximum. If it fails, take a message.
+
+Clara Team: Any integration systems?
+
+Client: We use a custom CRM. No integration needed right now. Just collect information.
+
+Clara Team: Anything else?
+
+Client: One thing - if anyone calls asking about security camera installation, we don't do that anymore. Just let them know politely and suggest they search for a local security installer.
+
+Clara Team: Noted. We're all set!
+""",
+
+    "onboarding_3_rivers_mechanical.txt": """
+Onboarding Call Transcript - Three Rivers Mechanical
+
+Clara Team: Welcome to onboarding, Three Rivers Mechanical! Let's get your Clara agent dialed in.
+
+Client: Great. We're excited to get this running.
+
+Clara Team: Business hours from the demo were Monday through Friday, 7:30 AM to 4:30 PM Eastern. With occasional Saturday hours. Can we nail down the Saturday schedule?
+
+Client: Saturdays we're open from October through March, 8 AM to 1 PM, for heating season. April through September, we're closed Saturdays.
+
+Clara Team: Interesting. So seasonal Saturday hours. We'll configure that.
+
+Client: Exactly. And our timezone is Eastern.
+
+Clara Team: Emergency definitions?
+
+Client: Let me give you the full list. No heat when the outside temperature is below 40 degrees. Any gas leak or gas smell. Active water leak from plumbing or hydronic heating. Carbon monoxide alarm activation. Electrical fire or burning smell from HVAC equipment. Loss of cooling in a server room or medical facility.
+
+Clara Team: Very specific. That's great. Emergency routing?
+
+Client: We have a phone tree. First call goes to dispatch at 412-555-0300. If no answer in 30 seconds, call the on-call tech - we rotate weekly, but for now use David Martinez at 412-555-0345. If David doesn't answer in 30 seconds, try the backup, Lisa Park at 412-555-0356. Last resort - call our operations manager Tom Bradley at 412-555-0301. If nobody picks up, take full details and send notifications to all four numbers.
+
+Clara Team: Comprehensive. During business hours?
+
+Client: Transfer to our main dispatch at 412-555-0300. Two retries, 30 seconds each. If it fails, take a detailed message including the customer's account number if they have one.
+
+Clara Team: Non-emergency after hours?
+
+Client: Routine maintenance requests, scheduling inquiries, billing questions - those all wait until business hours. Take their info and we'll call back within one business day.
+
+Clara Team: Integration constraints?
+
+Client: We use ServiceTitan, not ServiceTrade. Eventually we want to create tickets automatically but not yet. For now, just collect everything and our dispatchers will enter it.
+
+Clara Team: Got it. Anything else?
+
+Client: Yes. If someone calls about a residential issue, let them know politely that we only do commercial work and suggest they call a residential HVAC company. Don't waste time collecting their information for something we can't help with.
+
+Clara Team: Perfect. We'll have your agent ready for testing in 24 hours.
+""",
+
+    "onboarding_4_coastal_fire.txt": """
+Onboarding Call Transcript - Coastal Fire & Safety
+
+Clara Team: Let's get Coastal Fire & Safety's Clara agent configured. I have your demo notes.
+
+Client: Perfect. We've had some time to think about exactly what we want.
+
+Clara Team: Business hours - Monday through Friday, 8 AM to 4:30 PM Central?
+
+Client: That's right. But I want to add something. During hurricane season - June through November - we extend our hours to 6 AM to 7 PM Monday through Friday, and we're open Saturday 7 AM to 3 PM. Off-season it's the standard schedule.
+
+Clara Team: So we'll need seasonal scheduling. Noted.
+
+Client: Yes. Timezone is Central, we're in Mobile, Alabama. Address is 2100 Airport Boulevard, Mobile, AL 36606.
+
+Clara Team: Emergency definitions?
+
+Client: Active sprinkler discharge or leak. Fire alarm panel in alarm condition. Kitchen suppression system discharge. Damaged fire department connection. Any post-storm fire protection damage where the building is occupied. Backflow preventer failure on a fire line. Basically anything where fire protection is compromised and people are in the building.
+
+Clara Team: After-hours emergency routing?
+
+Client: Call our emergency line at 251-555-0400. If no answer in 45 seconds, try our owner directly, Robert Coastal, at 251-555-0401. If Robert doesn't answer, try his partner Maria Santos at 251-555-0402. If nobody answers, get all the details and send text alerts to all three numbers. Tell the caller we guarantee a callback within 20 minutes.
+
+Clara Team: During business hours?
+
+Client: Transfer to our office at 251-555-0200. Our office manager handles dispatching. 30-second timeout. If she can't take the call, try the dispatch line at 251-555-0201.
+
+Clara Team: Transfer failure protocol?
+
+Client: If you can't reach anyone during business hours, that's unusual. Take the caller's information and mark it as priority. We'll call back within 30 minutes.
+
+Clara Team: Integration constraints?
+
+Client: We use ServiceTrade. Important rule - never create sprinkler inspection jobs automatically. Those require a site survey first. You can create emergency service tickets though. But let's start with just collecting info and we'll add automation later.
+
+Clara Team: Non-emergency after hours?
+
+Client: Take a message. Let them know our next business hours and that we'll follow up.
+
+Clara Team: Anything else?
+
+Client: If someone calls about residential fire extinguishers, we do handle those. But if they're asking about residential sprinkler installation, refer them to a residential fire protection company. We only do commercial sprinkler work.
+
+Clara Team: All configured. We'll have this ready for testing soon.
+""",
+
+    "onboarding_5_northeast_electric.txt": """
+Onboarding Call Transcript - Northeast Electrical Services
+
+Clara Team: Welcome to onboarding, Northeast Electrical Services! Let's get everything configured.
+
+Client: Thanks. We're ready to go.
+
+Clara Team: Business hours from the demo - Monday through Friday, 7 AM to 3:30 PM Eastern. Still correct?
+
+Client: Yes, except we've decided to extend to 4 PM. So 7 AM to 4 PM, Monday through Friday, Eastern time. No weekends.
+
+Clara Team: Address was 85 Market Street, Hartford, CT 06103?
+
+Client: That's our main office, yes.
+
+Clara Team: Emergency definitions - we had generator failures and emergency lighting failures. Anything to add?
+
+Client: A few more. Complete power loss in a commercial building where we're the electrical contractor of record. Arc flash incidents or reports of electrical burning smell. Any fire alarm system we installed that's malfunctioning. And any situation where a building can't pass a fire inspection because of our electrical work.
+
+Clara Team: After-hours emergency routing?
+
+Client: First, call our emergency dispatch cell at 860-555-0350. That's monitored 24/7. If no answer in 30 seconds, try our lead electrician, Frank Torres, at 860-555-0351. If Frank doesn't answer, try the backup, Andrea Williams at 860-555-0352. If all three fail, take full information and send text alerts to all. Tell the caller we aim for a 15-minute callback.
+
+Clara Team: During business hours?
+
+Client: Transfer to our office at 860-555-0100. One retry, 30 seconds. If that fails, try dispatch directly at 860-555-0105. If that also fails, take a message.
+
+Clara Team: The ServiceTrade constraint from the demo - never create sprinkler jobs?
+
+Client: Correct. We do not do sprinkler work at all. If someone calls about sprinklers, politely let them know we're an electrical contractor and can't help with sprinkler systems. Don't even take a message for that - just redirect them.
+
+Clara Team: Good. Anything else about ServiceTrade?
+
+Client: We do want emergency electrical tickets created automatically once we're comfortable. But start with manual collection. Actually, you know what, you can go ahead and create fire alarm trouble tickets automatically in ServiceTrade. Just not sprinkler jobs, and not routine electrical tickets yet.
+
+Clara Team: So fire alarm tickets - auto-create. Sprinkler - never. Routine electrical - manual for now?
+
+Client: Exactly.
+
+Clara Team: Non-emergency after-hours?
+
+Client: Standard message taking. Let them know we'll call back during business hours.
+
+Clara Team: Great. We'll build your agent and have it ready for testing.
+"""
+}
+
+
+def generate_sample_data():
+    """Generate sample transcript files."""
+    demo_dir = ensure_dir("data/demo_transcripts")
+    onboarding_dir = ensure_dir("data/onboarding_transcripts")
+    
+    for filename, content in DEMO_TRANSCRIPTS.items():
+        save_text(content.strip(), os.path.join(demo_dir, filename))
+    
+    for filename, content in ONBOARDING_TRANSCRIPTS.items():
+        save_text(content.strip(), os.path.join(onboarding_dir, filename))
+    
+    print(f"Generated {len(DEMO_TRANSCRIPTS)} demo transcripts in {demo_dir}")
+    print(f"Generated {len(ONBOARDING_TRANSCRIPTS)} onboarding transcripts in {onboarding_dir}")
+
+
+if __name__ == "__main__":
+    generate_sample_data()

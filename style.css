@@ -1,0 +1,31 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; padding: 20px; max-width: 1200px; margin: 0 auto; }
+header { text-align: center; padding: 30px 0; border-bottom: 2px solid #e1e5eb; margin-bottom: 30px; }
+header h1 { font-size: 2em; color: #1a1a2e; }
+header p { color: #666; margin-top: 8px; }
+section { margin-bottom: 30px; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+h2 { color: #1a1a2e; margin-bottom: 15px; }
+.cards { display: flex; gap: 20px; flex-wrap: wrap; }
+.card { flex: 1; min-width: 200px; padding: 20px; border-radius: 10px; text-align: center; color: white; }
+.card.success { background: linear-gradient(135deg, #28a745, #20c997); }
+.card.info { background: linear-gradient(135deg, #007bff, #6610f2); }
+.card.warning { background: linear-gradient(135deg, #ffc107, #fd7e14); color: #333; }
+.big-number { font-size: 2.5em; font-weight: bold; margin: 10px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #eee; }
+th { background: #f8f9fa; font-weight: 600; }
+tr.success td:nth-child(4) { color: #28a745; font-weight: bold; }
+tr.failed td:nth-child(4) { color: #dc3545; font-weight: bold; }
+.change-item { padding: 12px; margin: 8px 0; border-radius: 8px; border-left: 4px solid; }
+.change-item.added { background: #e6ffe6; border-color: #28a745; }
+.change-item.removed { background: #ffe6e6; border-color: #dc3545; }
+.change-item.modified { background: #fff9e6; border-color: #ffc107; }
+.badge { padding: 2px 8px; border-radius: 4px; font-size: 0.75em; color: white; }
+.badge.added { background: #28a745; }
+.badge.removed { background: #dc3545; }
+.badge.modified { background: #ffc107; color: #333; }
+.old-value { margin: 5px 0; color: #dc3545; }
+.new-value { margin: 5px 0; color: #28a745; }
+.reason { margin-top: 5px; font-style: italic; color: #666; font-size: 0.9em; }
+code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.85em; }
+input[type="file"] { margin: 10px 0; }

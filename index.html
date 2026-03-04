@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clara Pipeline Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🔔 Clara Answers Pipeline Dashboard</h1>
+        <p>Zero-Cost Automation: Demo Call → Retell Agent → Onboarding Update</p>
+    </header>
+
+    <main>
+        <section id="upload-section">
+            <h2>Load Pipeline Results</h2>
+            <p>Select a <code>pipeline_run_results.json</code> file to view results:</p>
+            <input type="file" id="results-file" accept=".json" />
+            <p>Or select an account's <code>changes.json</code> to view diff:</p>
+            <input type="file" id="changelog-file" accept=".json" />
+        </section>
+
+        <section id="summary-section" style="display:none;">
+            <h2>Pipeline Run Summary</h2>
+            <div id="summary-cards" class="cards"></div>
+        </section>
+
+        <section id="accounts-section" style="display:none;">
+            <h2>Account Results</h2>
+            <div id="accounts-list"></div>
+        </section>
+
+        <section id="diff-section" style="display:none;">
+            <h2>🔀 Diff Viewer: v1 → v2</h2>
+            <div id="diff-viewer"></div>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById('results-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = JSON.parse(event.target.result);
+                renderSummary(data);
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById('changelog-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = JSON.parse(event.target.result);
+                renderDiff(data);
+            };
+            reader.readAsText(file);
+        });
+
+        function renderSummary(data) {
+            const section = document.getElementById('summary-section');
+            section.style.display = 'block';
+            const cards = document.getElementById('summary-cards');
+            const s = data.summary;
+            cards.innerHTML = `
+                <div class="card success">
+                    <h3>Pipeline A (Demo → v1)</h3>
+                    <p class="big-number">${s.pipeline_a.success}/${s.pipeline_a.total}</p>
+                    <p>Successful</p>
+                </div>
+                <div class="card info">
+                    <h3>Pipeline B (Onboarding → v2)</h3>
+                    <p class="big-number">${s.pipeline_b.success}/${s.pipeline_b.total}</p>
+                    <p>Successful</p>
+                </div>
+                <div class="card ${s.total_failed > 0 ? 'warning' : 'success'}">
+                    <h3>Total</h3>
+                    <p class="big-number">${s.total_success}/${s.total_processed}</p>
+                    <p>${s.total_failed} failed</p>
+                </div>
+            `;
+
+            const accountsList = document.getElementById('accounts-list');
+            const accountsSection = document.getElementById('accounts-section');
+            accountsSection.style.display = 'block';
+            
+            let html = '<table><tr><th>Pipeline</th><th>File</th><th>Account ID</th><th>Status</th><th>Changes</th></tr>';
+            data.pipeline_a_results.forEach(r => {
+                html += `<tr class="${r.status}"><td>A (Demo)</td><td>${r.filename}</td><td>${r.account_id || 'N/A'}</td><td>${r.status}</td><td>-</td></tr>`;
+            });
+            data.pipeline_b_results.forEach(r => {
+                html += `<tr class="${r.status}"><td>B (Onboarding)</td><td>${r.filename}</td><td>${r.account_id || 'N/A'}</td><td>${r.status}</td><td>${r.changes_count || 0}</td></tr>`;
+            });
+            html += '</table>';
+            accountsList.innerHTML = html;
+        }
+
+        function renderDiff(data) {
+            const section = document.getElementById('diff-section');
+            section.style.display = 'block';
+            const viewer = document.getElementById('diff-viewer');
+            
+            let html = `<h3>${data.company_name} (${data.account_id})</h3>`;
+            html += `<p><strong>${data.from_version}</strong> → <strong>${data.to_version}</strong> | ${data.timestamp}</p>`;
+            html += `<h4>Memo Changes (${data.total_memo_changes})</h4>`;
+            
+            if (data.memo_changes.length === 0) {
+                html += '<p class="no-changes">No changes</p>';
+            }
+            
+            data.memo_changes.forEach(change => {
+                const typeClass = change.change_type === 'added' ? 'added' : 
+                                  change.change_type === 'removed' ? 'removed' : 'modified';
+                html += `<div class="change-item ${typeClass}">`;
+                html += `<strong>${change.field}</strong> <span class="badge ${typeClass}">${change.change_type}</span>`;
+                if (change.old_value !== null && change.old_value !== undefined) {
+                    html += `<div class="old-value">Old: <code>${JSON.stringify(change.old_value)}</code></div>`;
+                }
+                if (change.new_value !== null && change.new_value !== undefined) {
+                    html += `<div class="new-value">New: <code>${JSON.stringify(change.new_value)}</code></div>`;
+                }
+                html += `<div class="reason">${change.reason}</div>`;
+                html += `</div>`;
+            });
+            
+            viewer.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

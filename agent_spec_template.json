@@ -1,0 +1,41 @@
+{
+  "agent_name": "",
+  "voice_style": "professional, warm, concise",
+  "system_prompt": "",
+  "key_variables": {
+    "timezone": "",
+    "business_hours": "",
+    "address": "",
+    "emergency_contacts": [],
+    "services": []
+  },
+  "tool_invocation_placeholders": {
+    "transfer_call": {
+      "description": "Transfer call to specified number",
+      "parameters": ["target_number", "timeout_seconds"]
+    },
+    "create_ticket": {
+      "description": "Create service ticket with collected information",
+      "parameters": ["caller_name", "caller_number", "issue_description", "urgency", "address"]
+    },
+    "send_notification": {
+      "description": "Send notification to dispatch or on-call",
+      "parameters": ["recipient", "message", "priority"]
+    }
+  },
+  "call_transfer_protocol": {
+    "timeout_seconds": 30,
+    "max_retries": 2,
+    "announcement_to_caller": "",
+    "on_success": "",
+    "on_failure": ""
+  },
+  "fallback_protocol": {
+    "message_to_caller": "",
+    "action": ""
+  },
+  "version": "v1",
+  "account_id": "",
+  "created_at": "",
+  "updated_at": ""
+}
